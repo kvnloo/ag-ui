@@ -1103,21 +1103,34 @@ export class MastraAgent extends AbstractAgent {
     this.tracingOptions = tracingOptions;
   }
 
-  public clone() {
-    const cloned = new MastraAgent({
-      ...this.config,
-      agentId: this.nativeAgentId,
+  public clone(): MastraAgent {
+    const cloned = super.clone() as MastraAgent;
+    Object.assign(cloned, {
+      config: {
+        ...this.config,
+        agentId: this.nativeAgentId,
+      },
+      nativeAgentId: this.nativeAgentId,
+      runGuidance: this.runGuidance,
+      agent: this.agent,
+      resourceId: this.resourceId,
+      requestContext: this.requestContext
+        ? new RequestContext(this.requestContext.entries())
+        : undefined,
+      untilIdle: this.untilIdle,
+      observationalMemory: this.observationalMemory,
+      tracingOptions: this.tracingOptions,
+      streamServerToolCalls: this.streamServerToolCalls,
+      a2ui: this.a2ui,
+      remoteClient: this.remoteClient,
+      useProcessedFinalText: this.useProcessedFinalText,
+      subagentVisibility: this.subagentVisibility,
+      subagentToolResults: this.subagentToolResults,
+      abortControllers: new Set<AbortController>(),
     });
-    // Constructed with the native id for backend calls; keep the public alias.
-    cloned.agentId = this.agentId;
     if (this.headers) {
       cloned.headers = { ...this.headers };
     }
-    // A freshly constructed agent has none of the middlewares registered with
-    // use(), which super.clone() would have carried. CopilotKit serves every
-    // request from a clone, so without this a middleware attached to the
-    // registered agent never runs at all.
-    cloned.middlewares = [...this.middlewares];
     return cloned;
   }
 
